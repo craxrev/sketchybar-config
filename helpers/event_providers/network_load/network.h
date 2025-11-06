@@ -6,7 +6,7 @@
 #include <sys/select.h>
 #include <sys/sysctl.h>
 
-static char unit_str[3][6] = { { " Bps" }, { "KBps" }, { "MBps" }, };
+static char unit_str[3][6] = { { " B/s" }, { "KB/s" }, { "MB/s" }, };
 
 enum unit {
   UNIT_BPS,
@@ -18,8 +18,8 @@ struct network {
   struct ifmibdata data;
   struct timeval tv_nm1, tv_n, tv_delta;
 
-  int up;
-  int down;
+  double up;
+  double down;
   enum unit up_unit, down_unit;
 };
 
@@ -87,6 +87,4 @@ static inline void network_update(struct network* net) {
     net->up_unit = UNIT_MBPS;
     net->up = delta_obytes / 1000000.0;
   }
-
-
 }

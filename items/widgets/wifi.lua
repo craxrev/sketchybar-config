@@ -28,7 +28,7 @@ local wifi_up = sbar.add("item", "widgets.wifi1", {
             size = 9.0,
         },
         color = colors.red,
-        string = "??? Bps",
+        string = "??? B/s",
     },
     y_offset = 4,
 })
@@ -51,7 +51,7 @@ local wifi_down = sbar.add("item", "widgets.wifi2", {
             size = 9.0,
         },
         color = colors.blue,
-        string = "??? Bps",
+        string = "??? B/s",
     },
     y_offset = -4,
 })
@@ -156,22 +156,22 @@ local router = sbar.add("item", {
 sbar.add("item", { position = "right", width = settings.group_paddings })
 
 wifi_up:subscribe("network_update", function(env)
-  local up_color = (env.upload == "000 Bps") and colors.grey or colors.red
-  local down_color = (env.download == "000 Bps") and colors.grey or colors.blue
-  wifi_up:set({
-    icon = { color = up_color },
-    label = {
-      string = env.upload,
-      color = up_color
-    }
-  })
-  wifi_down:set({
-    icon = { color = down_color },
-    label = {
-      string = env.download,
-      color = down_color
-    }
-  })
+    local up_color = (env.upload == "000 B/s") and colors.grey or colors.red
+    local down_color = (env.download == "000 B/s") and colors.grey or colors.blue
+    wifi_up:set({
+        icon = { color = up_color },
+        label = {
+            string = env.upload,
+            color = up_color
+        }
+    })
+    wifi_down:set({
+        icon = { color = down_color },
+        label = {
+            string = env.download,
+            color = down_color
+        }
+    })
 end)
 
 wifi:subscribe({ "wifi_change", "system_woke" }, function(env)
