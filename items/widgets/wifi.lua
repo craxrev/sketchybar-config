@@ -2,10 +2,10 @@ local icons = require("icons")
 local colors = require("colors")
 local settings = require("settings")
 
--- Execute the event provider binary which provides the event "network_update"
+-- Execute the event provider binary which provides the event "network_load_update"
 -- for the network interface "en0", which is fired every 1.61803398875 seconds.
 sbar.exec(
-    "killall network_load >/dev/null; $CONFIG_DIR/helpers/event_providers/network_load/bin/network_load en0 network_update 1.61803398875")
+    "killall network_load >/dev/null; $CONFIG_DIR/helpers/event_providers/network_load/bin/network_load en0 network_load_update 1.61803398875")
 
 local popup_width = 250
 
@@ -155,7 +155,7 @@ local router = sbar.add("item", {
 
 sbar.add("item", { position = "right", width = settings.group_paddings })
 
-wifi_up:subscribe("network_update", function(env)
+wifi_up:subscribe("network_load_update", function(env)
     local up_color = (env.upload == "000 B/s") and colors.grey or colors.red
     local down_color = (env.download == "000 B/s") and colors.grey or colors.blue
     wifi_up:set({
