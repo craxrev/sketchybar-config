@@ -39,6 +39,7 @@ local icons = {
             private = "􁓣",
             public = "􀤆",
         },
+        prayer = "􀋚",
         media = {
             back = "􀊊",
             forward = "􀊌",
