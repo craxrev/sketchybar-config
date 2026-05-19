@@ -22,28 +22,11 @@ local today_names = { "Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha" }
 
 local popup_width = 220
 
-local prayer_top = sbar.add("item", "widgets.prayer.top", {
+local prayer_bottom = sbar.add("item", "widgets.prayer.bottom", {
     position = "right",
     padding_left = -5,
     width = 0,
     update_freq = 1,
-    icon = { drawing = false },
-    label = {
-        string = "—",
-        font = {
-            family = settings.font.text,
-            style = settings.font.style_map["Bold"],
-            size = 10.0,
-        },
-        align = "right",
-        padding_right = settings.paddings,
-        y_offset = 5,
-    },
-})
-
-local prayer_bottom = sbar.add("item", "widgets.prayer.bottom", {
-    position = "right",
-    padding_left = -5,
     icon = { drawing = false },
     label = {
         string = "—",
@@ -58,13 +41,30 @@ local prayer_bottom = sbar.add("item", "widgets.prayer.bottom", {
     },
 })
 
+local prayer_top = sbar.add("item", "widgets.prayer.top", {
+    position = "right",
+    padding_left = -5,
+    icon = { drawing = false },
+    label = {
+        string = "—",
+        font = {
+            family = settings.font.text,
+            style = settings.font.style_map["Bold"],
+            size = 10.0,
+        },
+        align = "right",
+        padding_right = settings.paddings,
+        y_offset = 5,
+    },
+})
+
 local prayer_icon = sbar.add("item", "widgets.prayer.icon", {
     position = "right",
     icon = {
         string = icons.prayer,
         font = { size = 14.0 },
         padding_left = settings.paddings + 2,
-        padding_right = settings.paddings + 8,
+        padding_right = 0,
     },
     label = { drawing = false },
 })
@@ -175,8 +175,8 @@ local function tick()
     end
 end
 
-prayer_top:subscribe("routine", tick)
-prayer_top:subscribe("forced", tick)
+prayer_bottom:subscribe("routine", tick)
+prayer_bottom:subscribe("forced", tick)
 
 local function hide_popup()
     prayer_bracket:set({ popup = { drawing = false } })
