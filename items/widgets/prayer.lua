@@ -5,6 +5,7 @@ local settings = require("settings")
 local helper = "$CONFIG_DIR/helpers/event_providers/prayer_times/bin/prayer_times"
 
 local cache = nil
+local flash_on = false
 
 local prayer_order = {
     { name = "Isha",    key = "Y_ISHA" },
@@ -155,8 +156,37 @@ local function tick()
     end
 
     local bottom_color = (diff <= 1800) and colors.red or colors.white
-    prayer_top:set({ label = { string = pick.name .. " " .. fmt_hm(cache[pick.key]) } })
-    prayer_bottom:set({ label = { string = sign .. fmt_diff(diff), color = bottom_color } })
+    local bg_color     = colors.bg1
+    local border_color = colors.bg2
+    local icon_color   = colors.white
+
+    local in_flash_zone = diff <= 600
+    if in_flash_zone then
+        flash_on = not flash_on
+        if flash_on then
+            bg_color     = colors.red
+            border_color = colors.red
+            icon_color   = colors.white  -- contrast on red bg
+        else
+            icon_color   = colors.red    -- red glyph on dark bg
+        end
+        bottom_color = colors.white      -- readable on both bg phases
+    else
+        flash_on = false
+    end
+
+    local apply = function()
+        prayer_top:set({ label = { string = pick.name .. " " .. fmt_hm(cache[pick.key]) } })
+        prayer_bottom:set({ label = { string = sign .. fmt_diff(diff), color = bottom_color } })
+        prayer_icon:set({ icon = { color = icon_color } })
+        prayer_bracket:set({ background = { color = bg_color, border_color = border_color } })
+    end
+
+    if in_flash_zone then
+        sbar.animate("tanh", 10, apply)
+    else
+        apply()
+    end
 
     local active_name = (sign == "+") and prev.name or nxt.name
     local active_key = (sign == "+") and prev.key or nxt.key
