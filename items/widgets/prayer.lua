@@ -36,8 +36,7 @@ local prayer_bottom = sbar.add("item", "widgets.prayer.bottom", {
             size = 9.0,
         },
         align = "right",
-        padding_right = settings.paddings,
-        y_offset = -5,
+        y_offset = -4,
     },
 })
 
@@ -50,11 +49,10 @@ local prayer_top = sbar.add("item", "widgets.prayer.top", {
         font = {
             family = settings.font.text,
             style = settings.font.style_map["Bold"],
-            size = 10.0,
+            size = 9.0,
         },
         align = "right",
-        padding_right = settings.paddings,
-        y_offset = 5,
+        y_offset = 4,
     },
 })
 
@@ -62,9 +60,6 @@ local prayer_icon = sbar.add("item", "widgets.prayer.icon", {
     position = "right",
     icon = {
         string = icons.prayer,
-        font = { size = 14.0 },
-        padding_left = settings.paddings + 2,
-        padding_right = 0,
     },
     label = { drawing = false },
 })
