@@ -14,143 +14,32 @@
 
 #include "praytimes.h"
 
-/*-------------------- Method presets --------------------*/
+/*-------------------- Custom presets (extensions to upstream) --------------------*/
 
-typedef struct {
-    const char* name;
-    PtParams    p;
-} MethodPreset;
-
-#define ZERO_TUNE { 0, 0, 0, 0, 0, 0, 0, 0 }
-
-static PtParams params_tunisia(void) {
-    PtParams p = {
-        .fajr_angle      = 18.0,
-        .maghrib_angle   = 1.0,
-        .maghrib_minutes = 0.0,
-        .isha_angle      = 18.0,
-        .isha_minutes    = 0.0,
-        .dhuhr_offset    = 0.0,
-        .asr             = PT_ASR_STANDARD,
-        .high_lats       = PT_HL_NIGHT_MIDDLE,
-        .tune            = ZERO_TUNE,
-    };
-    p.tune[PT_FAJR]    = -1.0;
-    p.tune[PT_DHUHR]   = +7.0;
-    p.tune[PT_ISHA]    = +1.0;
-    return p;
-}
-
-static PtParams params_mwl(void) {
-    PtParams p = {
-        .fajr_angle      = 18.0,
-        .maghrib_angle   = 0.0,
-        .maghrib_minutes = 1.0,     /* PrayTimes.js default: maghrib = sunset + 1m */
-        .isha_angle      = 17.0,
-        .isha_minutes    = 0.0,
-        .dhuhr_offset    = 0.0,
-        .asr             = PT_ASR_STANDARD,
-        .high_lats       = PT_HL_NIGHT_MIDDLE,
-        .tune            = ZERO_TUNE,
-    };
-    return p;
-}
-
-static PtParams params_egypt(void) {
-    PtParams p = params_mwl();
-    p.fajr_angle = 19.5;
-    p.isha_angle = 17.5;
-    return p;
-}
-
-static PtParams params_karachi(void) {
-    PtParams p = params_mwl();
-    p.fajr_angle = 18.0;
-    p.isha_angle = 18.0;
-    return p;
-}
-
-static PtParams params_isna(void) {
-    PtParams p = params_mwl();
-    p.fajr_angle = 15.0;
-    p.isha_angle = 15.0;
-    return p;
-}
-
-static PtParams params_makkah(void) {
-    PtParams p = params_mwl();
-    p.fajr_angle   = 18.5;
-    p.isha_angle   = 0.0;
-    p.isha_minutes = 90.0;
-    return p;
-}
-
-static PtParams params_tehran(void) {
-    PtParams p = params_mwl();
-    p.fajr_angle      = 17.7;
-    p.maghrib_angle   = 4.5;
-    p.maghrib_minutes = 0.0;
-    p.isha_angle      = 14.0; /* PrayTimes.js fallback default */
-    return p;
-}
-
-static PtParams params_jafari(void) {
-    PtParams p = params_mwl();
-    p.fajr_angle      = 16.0;
-    p.maghrib_angle   = 4.0;
-    p.maghrib_minutes = 0.0;
-    p.isha_angle      = 14.0;
-    return p;
-}
-
-static PtParams params_france(void) {
-    PtParams p = params_mwl();
-    p.fajr_angle = 12.0;
-    p.isha_angle = 12.0;
-    return p;
-}
-
-static PtParams params_russia(void) {
-    PtParams p = params_mwl();
-    p.fajr_angle = 16.0;
-    p.isha_angle = 15.0;
-    return p;
-}
-
-static PtParams params_singapore(void) {
-    PtParams p = params_mwl();
-    p.fajr_angle = 20.0;
-    p.isha_angle = 18.0;
-    return p;
-}
-
-static const MethodPreset* find_method(const char* name) {
-    static MethodPreset table[12];
-    static int initialized = 0;
-    if (!initialized) {
-        table[0]  = (MethodPreset){ "MuslimWorldLeague", params_mwl() };
-        table[1]  = (MethodPreset){ "Egyptian",          params_egypt() };
-        table[2]  = (MethodPreset){ "Karachi",           params_karachi() };
-        table[3]  = (MethodPreset){ "ISNA",              params_isna() };
-        table[4]  = (MethodPreset){ "NorthAmerica",      params_isna() };
-        table[5]  = (MethodPreset){ "UmmAlQura",         params_makkah() };
-        table[6]  = (MethodPreset){ "Makkah",            params_makkah() };
-        table[7]  = (MethodPreset){ "Tehran",            params_tehran() };
-        table[8]  = (MethodPreset){ "Jafari",            params_jafari() };
-        table[9]  = (MethodPreset){ "France",            params_france() };
-        table[10] = (MethodPreset){ "Russia",            params_russia() };
-        table[11] = (MethodPreset){ "Singapore",         params_singapore() };
-        initialized = 1;
-    }
-    static MethodPreset tunisia = { "Tunisia", {0} };
+static int local_method(const char* name, PtParams* out) {
     if (strcmp(name, "Tunisia") == 0) {
-        tunisia.p = params_tunisia();
-        return &tunisia;
+        PtParams p = {
+            .fajr_angle      = 18.0,
+            .maghrib_angle   = 1.0,
+            .maghrib_minutes = 0.0,
+            .isha_angle      = 18.0,
+            .isha_minutes    = 0.0,
+            .dhuhr_offset    = 0.0,
+            .asr             = PT_ASR_STANDARD,
+            .high_lats       = PT_HL_NIGHT_MIDDLE,
+            .tune            = {0, 0, 0, 0, 0, 0, 0, 0},
+        };
+        p.tune[PT_FAJR]  = -1.0;
+        p.tune[PT_DHUHR] = +7.0;
+        p.tune[PT_ISHA]  = +1.0;
+        *out = p;
+        return 1;
     }
-    for (size_t i = 0; i < sizeof table / sizeof table[0]; i++) {
-        if (strcmp(table[i].name, name) == 0) return &table[i];
-    }
-    return NULL;
+    return 0;
+}
+
+static int find_method(const char* name, PtParams* out) {
+    return local_method(name, out) || pt_get_method(name, out);
 }
 
 /*-------------------- High-latitude rule mapping --------------------*/
@@ -259,10 +148,10 @@ int main(int argc, char** argv) {
     }
     fclose(f);
 
-    const MethodPreset* mp = find_method(method_name);
-    if (!mp) fail("unknown method '%s'", method_name);
+    PtParams params;
+    if (!find_method(method_name, &params))
+        fail("unknown method '%s'", method_name);
 
-    PtParams params = mp->p;
     if      (!strcmp(madhab_name, "Shafi"))  params.asr = PT_ASR_STANDARD;
     else if (!strcmp(madhab_name, "Hanafi")) params.asr = PT_ASR_HANAFI;
     else fail("unknown madhab '%s' (Shafi | Hanafi)", madhab_name);

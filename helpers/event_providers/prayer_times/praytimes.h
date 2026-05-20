@@ -78,6 +78,16 @@ void pt_compute(double lat, double lng,
                 const PtParams* params,
                 PtTimes* out);
 
+/* Fill `out` with the named upstream PrayTimes.js method preset.
+ *
+ * Recognised names: MuslimWorldLeague (alias MWL), ISNA (alias NorthAmerica),
+ * Egyptian (alias Egypt), UmmAlQura (alias Makkah), Karachi, Tehran, Jafari,
+ * France, Russia, Singapore.
+ *
+ * Returns 1 on match, 0 if `name` is unknown.
+ */
+int pt_get_method(const char* name, PtParams* out);
+
 #ifdef __cplusplus
 }
 #endif

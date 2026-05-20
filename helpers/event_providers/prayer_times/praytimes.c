@@ -7,6 +7,7 @@
 
 #include <math.h>
 #include <stdint.h>
+#include <stddef.h>
 #include <string.h>
 #include <time.h>
 
@@ -178,4 +179,53 @@ void pt_compute(double lat, double lng,
     /* convertTimes: solar-local hours -> UTC hours (subtract lng/15). */
     for (int i = 0; i < PT_COUNT; i++)
         out->hours[i] = n[i] - lng / 15.0;
+}
+
+/*-------------------- Method presets (upstream PrayTimes.js v3.2) --------------------*/
+
+static PtParams base_params(void) {
+    PtParams p = {
+        .fajr_angle      = 18.0,
+        .maghrib_angle   = 0.0,
+        .maghrib_minutes = 1.0,   /* PrayTimes.js defaults: maghrib = sunset + 1m */
+        .isha_angle      = 14.0,  /* PrayTimes.js defaults: isha = 14 */
+        .isha_minutes    = 0.0,
+        .dhuhr_offset    = 0.0,
+        .asr             = PT_ASR_STANDARD,
+        .high_lats       = PT_HL_NIGHT_MIDDLE,
+        .tune            = {0, 0, 0, 0, 0, 0, 0, 0},
+    };
+    return p;
+}
+
+int pt_get_method(const char* name, PtParams* out) {
+    if (!name || !out) return 0;
+    PtParams p = base_params();
+
+    if (!strcmp(name, "MuslimWorldLeague") || !strcmp(name, "MWL")) {
+        p.fajr_angle = 18.0; p.isha_angle = 17.0;
+    } else if (!strcmp(name, "ISNA") || !strcmp(name, "NorthAmerica")) {
+        p.fajr_angle = 15.0; p.isha_angle = 15.0;
+    } else if (!strcmp(name, "Egyptian") || !strcmp(name, "Egypt")) {
+        p.fajr_angle = 19.5; p.isha_angle = 17.5;
+    } else if (!strcmp(name, "UmmAlQura") || !strcmp(name, "Makkah")) {
+        p.fajr_angle = 18.5; p.isha_angle = 0.0; p.isha_minutes = 90.0;
+    } else if (!strcmp(name, "Karachi")) {
+        p.fajr_angle = 18.0; p.isha_angle = 18.0;
+    } else if (!strcmp(name, "Tehran")) {
+        p.fajr_angle = 17.7; p.maghrib_angle = 4.5; p.maghrib_minutes = 0.0;
+    } else if (!strcmp(name, "Jafari")) {
+        p.fajr_angle = 16.0; p.maghrib_angle = 4.0; p.maghrib_minutes = 0.0;
+    } else if (!strcmp(name, "France")) {
+        p.fajr_angle = 12.0; p.isha_angle = 12.0;
+    } else if (!strcmp(name, "Russia")) {
+        p.fajr_angle = 16.0; p.isha_angle = 15.0;
+    } else if (!strcmp(name, "Singapore")) {
+        p.fajr_angle = 20.0; p.isha_angle = 18.0;
+    } else {
+        return 0;
+    }
+
+    *out = p;
+    return 1;
 }
