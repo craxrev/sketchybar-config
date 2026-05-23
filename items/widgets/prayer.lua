@@ -6,6 +6,8 @@ local helper = "$CONFIG_DIR/helpers/event_providers/prayer_times/bin/prayer_time
 
 local cache = nil
 local flash_on = false
+local flash_override = nil  -- nil = auto, true = force on, false = force off
+local last_natural_zone = false
 
 local prayer_order = {
     { name = "Isha",    key = "Y_ISHA" },
@@ -155,28 +157,46 @@ local function tick()
         pick, diff, sign = nxt, diff_nxt, "-"
     end
 
-    local bottom_color = (diff <= 1800) and colors.red or colors.white
+    local natural_zone = diff <= 600
+    if natural_zone ~= last_natural_zone then
+        flash_override = nil
+        last_natural_zone = natural_zone
+    end
+    local in_flash_zone
+    if flash_override == nil then
+        in_flash_zone = natural_zone
+    else
+        in_flash_zone = flash_override
+    end
+
+    local bottom_color = colors.white
+    if diff <= 1800 then
+        bottom_color = (sign == "+") and colors.blue or colors.red
+    end
+    local top_color    = colors.white
     local bg_color     = colors.bg1
     local border_color = colors.bg2
     local icon_color   = colors.white
-
-    local in_flash_zone = diff <= 600
     if in_flash_zone then
+        local flash_color = (sign == "+") and colors.blue or colors.red
+        local on_fg       = (sign == "+") and colors.black or colors.white
         flash_on = not flash_on
         if flash_on then
-            bg_color     = colors.red
-            border_color = colors.red
-            icon_color   = colors.white  -- contrast on red bg
+            bg_color     = flash_color
+            border_color = flash_color
+            icon_color   = on_fg
+            bottom_color = on_fg
+            top_color    = on_fg
         else
-            icon_color   = colors.red    -- red glyph on dark bg
+            icon_color   = flash_color
+            bottom_color = flash_color
         end
-        bottom_color = colors.white      -- readable on both bg phases
     else
         flash_on = false
     end
 
     local apply = function()
-        prayer_top:set({ label = { string = pick.name .. " " .. fmt_hm(cache[pick.key]) } })
+        prayer_top:set({ label = { string = pick.name .. " " .. fmt_hm(cache[pick.key]), color = top_color } })
         prayer_bottom:set({ label = { string = sign .. fmt_diff(diff), color = bottom_color } })
         prayer_icon:set({ icon = { color = icon_color } })
         prayer_bracket:set({ background = { color = bg_color, border_color = border_color } })
@@ -212,8 +232,23 @@ local function toggle_popup()
     prayer_bracket:set({ popup = { drawing = drawing } })
 end
 
+local function on_click(env)
+    if env and env.MODIFIER == "cmd" then
+        local effective
+        if flash_override == nil then
+            effective = last_natural_zone
+        else
+            effective = flash_override
+        end
+        flash_override = not effective
+        tick()
+    else
+        toggle_popup()
+    end
+end
+
 for _, it in ipairs({ prayer_icon, prayer_top, prayer_bottom }) do
-    it:subscribe("mouse.clicked", toggle_popup)
+    it:subscribe("mouse.clicked", on_click)
     it:subscribe("mouse.exited.global", hide_popup)
 end
 
