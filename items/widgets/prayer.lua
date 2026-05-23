@@ -61,6 +61,7 @@ local prayer_top = sbar.add("item", "widgets.prayer.top", {
 
 local prayer_icon = sbar.add("item", "widgets.prayer.icon", {
     position = "right",
+    padding_right = 8,
     icon = {
         string = icons.prayer,
     },
