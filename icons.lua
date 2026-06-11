@@ -39,6 +39,7 @@ local icons = {
             private = "􁓣",
             public = "􀤆",
         },
+        cellular = "􀭧",
         prayer = "􀋚",
         media = {
             back = "􀊊",
@@ -82,6 +83,7 @@ local icons = {
             disconnected = "󰖪",
             router = "Missing Icon"
         },
+        cellular = "󰣺",
         media = {
             back = "",
             forward = "",
