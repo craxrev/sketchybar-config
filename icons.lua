@@ -45,6 +45,8 @@ local icons = {
             back = "􀊊",
             forward = "􀊌",
             play_pause = "􀊈",
+            play = "􀊃",
+            pause = "􀊆",
         },
     },
 
@@ -85,6 +87,8 @@ local icons = {
         },
         cellular = "󰣺",
         media = {
+            play = "󰐊",
+            pause = "󰏤",
             back = "",
             forward = "",
             play_pause = "",
