@@ -1,11 +1,11 @@
 local icons = require("icons")
 local colors = require("colors")
 local settings = require("settings")
-local app_icons = require("helpers.app_icons")
+local icon_for_app = require("helpers.icon_for_app")
 
--- The leading pill icon shows the source app (Deezer/Spotify/browser/...), drawn
--- with the sketchybar-app-font glyphs keyed by app name in helpers/app_icons.lua.
-local APP_FONT = { family = "sketchybar-app-font", style = "Regular", size = 16.0 }
+-- The leading pill icon shows the source app (Deezer/Spotify/browser/...) using the
+-- same icon mechanism as items/spaces.lua: helpers.icon_for_app + the sketchybar-app-font.
+local APP_FONT = "sketchybar-app-font:Regular:16.0"
 
 -- macOS Sequoia locked down the MediaRemote framework, so sketchybar's
 -- "media_change" event never fires. Instead we poll nowplaying-cli, which
@@ -138,18 +138,25 @@ local function shq(s) return "'" .. tostring(s):gsub("'", "'\\''") .. "'" end
 local function unescape(s) return s and (s:gsub("\\(.)", "%1")) or s end
 
 -- Resolve the now-playing source's bundle id to an app-font glyph (cached per app).
+-- nowplaying-cli only gives a bundle id, but app_icons is keyed on the app's
+-- display name (localizedName), by sketchybar-app-font convention. macOS derives
+-- that name as CFBundleDisplayName -> CFBundleName -> filename, so read the bundle's
+-- Info.plist in that order to land on the table's key (e.g. the on-disk
+-- "Visual Studio Code.app" resolves to "Code", not its filename).
 local last_bundle = nil
 local function set_app_icon(bundle)
     if bundle == last_bundle then return end
     last_bundle = bundle
     if not bundle or bundle == "" then return end
-    local cmd = "mdfind " .. shq("kMDItemCFBundleIdentifier == '" .. bundle .. "'")
-        .. " 2>/dev/null | head -1"
-    sbar.exec(cmd, function(path)
+    local query = shq("kMDItemCFBundleIdentifier == '" .. bundle .. "'")
+    local cmd = 'p=$(mdfind ' .. query .. ' 2>/dev/null | head -1); [ -z "$p" ] && exit; '
+        .. 'n=$(defaults read "$p/Contents/Info" CFBundleDisplayName 2>/dev/null); '
+        .. '[ -z "$n" ] && n=$(defaults read "$p/Contents/Info" CFBundleName 2>/dev/null); '
+        .. '[ -z "$n" ] && n=$(basename "$p" .app); printf %s "$n"'
+    sbar.exec(cmd, function(name)
         if bundle ~= last_bundle then return end -- stale: source changed since request
-        local name = (path or ""):match("([^/]+)%.app")
-        local glyph = (name and app_icons[name]) or app_icons["Default"]
-        media_item:set({ icon = { string = glyph } })
+        name = name and name:match("^%s*(.-)%s*$") -- trim stray whitespace
+        media_item:set({ icon = { string = icon_for_app(name) } })
     end)
 end
 

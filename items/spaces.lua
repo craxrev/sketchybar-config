@@ -1,7 +1,7 @@
 local colors = require("colors")
 local icons = require("icons")
 local settings = require("settings")
-local app_icons = require("helpers.app_icons")
+local icon_for_app = require("helpers.icon_for_app")
 
 local spaces = {}
 
@@ -126,9 +126,7 @@ space_window_observer:subscribe("space_windows_change", function(env)
   local no_app = true
   for app, count in pairs(env.INFO.apps) do
     no_app = false
-    local lookup = app_icons[app]
-    local icon = ((lookup == nil) and app_icons["Default"] or lookup)
-    icon_line = icon_line .. icon
+    icon_line = icon_line .. icon_for_app(app)
   end
 
   if (no_app) then
