@@ -80,12 +80,13 @@ for i = 1, 10, 1 do
   end)
 
   space:subscribe("mouse.clicked", function(env)
+    -- Middle-click previews the desktop's snapshot. Left/right click used to
+    -- focus/destroy the space via yabai, but native macOS can't switch desktops
+    -- without enabling the Mission Control shortcuts or disabling SIP, so those
+    -- are dropped (switch desktops via trackpad/keyboard instead).
     if env.BUTTON == "other" then
       space_popup:set({ background = { image = "space." .. env.SID } })
       space:set({ popup = { drawing = "toggle" } })
-    else
-      local op = (env.BUTTON == "right") and "--destroy" or "--focus"
-      sbar.exec("yabai -m space " .. op .. " " .. env.SID)
     end
   end)
 
