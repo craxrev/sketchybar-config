@@ -1,7 +1,7 @@
 require("items.widgets.battery")
 require("items.widgets.volume")
+require("items.widgets.cpu")
 require("items.widgets.wifi")
 require("items.widgets.ping")
 require("items.widgets.network_5g")
 require("items.widgets.prayer")
-require("items.widgets.cpu")
