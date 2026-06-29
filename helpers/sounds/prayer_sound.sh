@@ -7,6 +7,7 @@
 SOUNDS="$(cd "$(dirname "$0")" && pwd)"
 ALARM_PID="/tmp/sketchybar_prayer_alarm.pid"
 ADHAN_PID="/tmp/sketchybar_prayer_adhan.pid"
+DAEMON_PID="/tmp/sketchybar_prayer_daemon.pid"
 PING="/System/Library/Sounds/Ping.aiff"
 
 stop_pid() {
@@ -29,4 +30,21 @@ case "$1" in
         ( afplay "$SOUNDS/$2" ) & echo $! > "$ADHAN_PID" ;;
     adhan-stop)
         stop_pid "$ADHAN_PID" ;;
+    silence)
+        # stop whatever is currently playing (looping alarm and/or adhan).
+        # The daemon's alarm latch won't restart a manually-silenced alarm this window.
+        stop_pid "$ALARM_PID"
+        pkill -f "afplay -t 0.5 $PING" 2>/dev/null
+        stop_pid "$ADHAN_PID" ;;
+    daemon-start)
+        pkill -f adhan_daemon.sh 2>/dev/null   # kill ANY prior instance (TERM-trap stops its alarm)
+        stop_pid "$DAEMON_PID"
+        stop_pid "$ALARM_PID"
+        pkill -f "afplay -t 0.5 $PING" 2>/dev/null
+        "$SOUNDS/adhan_daemon.sh" & echo $! > "$DAEMON_PID" ;;
+    daemon-stop)
+        pkill -f adhan_daemon.sh 2>/dev/null
+        stop_pid "$DAEMON_PID"
+        stop_pid "$ALARM_PID"
+        pkill -f "afplay -t 0.5 $PING" 2>/dev/null ;;
 esac
