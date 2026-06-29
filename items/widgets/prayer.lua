@@ -3,11 +3,21 @@ local colors = require("colors")
 local settings = require("settings")
 
 local helper = "$CONFIG_DIR/helpers/event_providers/prayer_times/bin/prayer_times"
+local sound = "$CONFIG_DIR/helpers/sounds/prayer_sound.sh"
 
 local cache = nil
 local flash_on = false
 local flash_override = nil  -- nil = auto, true = force on, false = force off
 local last_natural_zone = false
+
+local adhan_keys = {
+    T_FAJR    = "adhan_fajr.mp3", TM_FAJR = "adhan_fajr.mp3",
+    T_DHUHR   = "adhan.mp3",      T_ASR   = "adhan.mp3",
+    T_MAGHRIB = "adhan.mp3",      T_ISHA  = "adhan.mp3",
+    -- T_SUNRISE / Y_ISHA deliberately excluded (no adhan)
+}
+local fired = {}            -- epoch -> true, so each adhan fires exactly once
+local alarm_playing = false
 
 local prayer_order = {
     { name = "Isha",    key = "Y_ISHA" },
@@ -133,6 +143,16 @@ local function tick()
         refresh()
     end
 
+    local just_fired = false
+    for key, file in pairs(adhan_keys) do
+        local t = cache[key]
+        if t and now >= t and now < t + 2 and not fired[t] then
+            fired[t] = true
+            just_fired = true
+            sbar.exec(sound .. " adhan " .. file)
+        end
+    end
+
     local prev_idx, next_idx
     for i, p in ipairs(prayer_order) do
         local t = cache[p.key]
@@ -219,6 +239,17 @@ local function tick()
             label = { color = highlight and colors.yellow or colors.white },
         })
     end
+
+    -- Pre-adhan alarm: loop while flashing toward one of the 5 prayers (not Sunrise),
+    -- stopping the instant the adhan fires. cmd+click force-on also plays it as a test.
+    local alarm_active = in_flash_zone
+        and (flash_override == true or (sign == "-" and nxt.key ~= "T_SUNRISE"))
+        and not just_fired
+    if alarm_active and not alarm_playing then
+        sbar.exec(sound .. " alarm-start"); alarm_playing = true
+    elseif not alarm_active and alarm_playing then
+        sbar.exec(sound .. " alarm-stop"); alarm_playing = false
+    end
 end
 
 prayer_bottom:subscribe("routine", tick)
@@ -234,7 +265,8 @@ local function toggle_popup()
 end
 
 local function on_click(env)
-    if env and env.MODIFIER == "cmd" then
+    local mod = env and env.MODIFIER
+    if mod == "cmd" then
         local effective
         if flash_override == nil then
             effective = last_natural_zone
@@ -243,6 +275,8 @@ local function on_click(env)
         end
         flash_override = not effective
         tick()
+    elseif mod == "alt" then
+        sbar.exec(sound .. " adhan-stop")   -- silence a playing adhan (irreversible)
     else
         toggle_popup()
     end
@@ -253,4 +287,5 @@ for _, it in ipairs({ prayer_icon, prayer_top, prayer_bottom }) do
     it:subscribe("mouse.exited.global", hide_popup)
 end
 
+sbar.exec(sound .. " alarm-stop")   -- clear any orphaned alarm loop from a prior reload
 refresh()
